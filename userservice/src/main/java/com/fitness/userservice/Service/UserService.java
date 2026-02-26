@@ -5,11 +5,13 @@ import com.fitness.userservice.Dto.UserResponse;
 import com.fitness.userservice.Model.User;
 import com.fitness.userservice.Repository.UserRepository;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class UserService {
 
     @Autowired
@@ -54,5 +56,10 @@ public class UserService {
         userResponse.setUpdatedAt(user.getUpdatedAt());
 
         return userResponse;
+    }
+
+    public Boolean existByUserId(@Valid String userId) {
+        log.info("calling user validation for user id : "+userId);
+       return userRepository.existsById(userId);
     }
 }

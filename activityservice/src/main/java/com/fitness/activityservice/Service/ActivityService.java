@@ -16,8 +16,15 @@ import java.util.stream.Collectors;
 public class ActivityService {
 
     private final ActivityRepository activityRepository;
+    private final UserValidationService userValidationService;
 
     public ActivityResponse trackActivity(ActivityRequest request) {
+
+        boolean isValidUser= userValidationService.validateUser(request.getUserId());
+        if(!isValidUser){
+            throw new RuntimeException("Invalid user: "+ request.getUserId());
+        }
+
         Activity activity=Activity.builder()
                 .userId(request.getUserId())
                 .type(request.getType())
@@ -52,5 +59,10 @@ public class ActivityService {
         return activities.stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    public ActivityResponse getActivityById(String activityId) {
+        return activityRepository.findById(activityId).map(this::mapToResponse)
+                .orElseThrow(()->new RuntimeException("Activity not found with id: "+activityId));
     }
 }
